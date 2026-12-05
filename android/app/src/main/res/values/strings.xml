@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Adisyon</string>
+    <string name="nav_masalar">Masalar</string>
+    <string name="nav_siparisler">Siparişler</string>
+    <string name="nav_satislar">Satışlar</string>
+    <string name="nav_ayarlar">Ayarlar</string>
+</resources>

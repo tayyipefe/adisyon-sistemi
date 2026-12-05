@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2F4350">
+<title>La Mondes Cafe - POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app">
+
+<!-- SCREEN 0 - LOGIN -->
+<div class="screen login-screen active" id="screen-login">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>La Mondes Cafe</h1>
+      <p>Hoşgeldiniz!</p>
+    </div>
+    <div class="login-form">
+      <div class="role-select">
+        <button class="role-btn active" onclick="selectRole('admin')">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Admin
+        </button>
+        <button class="role-btn" onclick="selectRole('garson')">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/><rect x="2" y="2" width="20" height="20" rx="2"/></svg>
+          Garson
+        </button>
+      </div>
+      <input type="email" id="loginEmail" class="login-input" placeholder="Email Adresiniz" autocomplete="email">
+      <input type="password" id="loginPassword" class="login-input" placeholder="Şifre" autocomplete="password">
+      <button class="login-btn login-btn-submit" onclick="handleLogin()">Giriş Yap</button>
+      <div class="login-divider"><span>veya</span></div>
+      <button class="login-btn" style="background:#f0f4f8;color:var(--primary)" onclick="handleRegister()">Yeni Hesap Oluştur</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 1 - MASALAR -->
+<div class="screen active" id="screen-masalar">
+  <div class="header">
+    <div class="header-title">
+      <div class="header-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </div>
+      <h1>Masalar</h1>
+    </div>
+    <div class="header-actions">
+      <button class="header-icon" title="Destek"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button>
+      <button class="header-icon" onclick="refreshMasalar()" title="Yenile"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.47-5.07"/></svg></button>
+    </div>
+  </div>
+  <div id="salonTabs" class="salon-tabs"></div>
+  <div class="scroll-body">
+    <div id="tableGrid" class="table-grid"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="showScreen('masalar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Masalar</span></button>
+    <button class="nav-item" onclick="showScreen('siparisler')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12"/></svg><span>Siparişler</span></button>
+    <button class="nav-item" id="nav-satislar" onclick="showScreen('satislar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Satışlar</span></button>
+    <button class="nav-item" id="nav-ayarlar" onclick="showScreen('ayarlar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ayarlar</span></button>
+  </div>
+</div>
+
+<!-- SCREEN 2 - SİPARİŞ -->
+<div class="screen" id="screen-siparis">
+  <div class="order-header">
+    <button class="back-btn" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="title-area">
+      <h2 id="orderTableName">Masa</h2>
+      <p>Garson: <span id="orderWaiter">—</span></p>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+      <button class="cart-btn" onclick="toggleCart()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F4350" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="cart-count" id="cartCount" style="display:none">0</span></button>
+      <button class="icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+    </div>
+  </div>
+  <div class="search-bar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="productSearch" placeholder="Ürün Adı veya Barkod ile Arama Yap" oninput="filterProducts()"></div>
+  <div id="catGrid" class="cat-grid"></div>
+  <div class="scroll-body"><div id="prodGrid" class="prod-grid"></div></div>
+  <div class="order-footer">
+    <button class="btn btn-primary" onclick="saveOrder()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Kaydet</button>
+    <button class="btn btn-green" onclick="goToPayment()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="18"/></svg>Öde</button>
+    <button class="btn btn-blue" onclick="quickPay()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Hızlı Öde</button>
+  </div>
+</div>
+
+<!-- SCREEN 3 - ÖDEME -->
+<div class="screen" id="screen-odeme">
+  <div class="header"><div class="header-title"><button class="header-icon" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button><h1>Ödeme Al</h1></div></div>
+  <div class="pay-summary">
+    <div class="pay-row"><span class="pay-label">Toplam Tutar</span><span class="pay-amount" id="payTotal">₺0,00</span></div>
+    <div class="pay-row"><span class="pay-label red">Kalan Tutar</span><span class="pay-amount red" id="payRemaining">₺0,00</span></div>
+  </div>
+  <div class="pay-spacer"></div>
+  <div class="pay-info">
+    <div class="pay-info-item"><p>İndirim Tutarı</p><strong id="payDiscount">₺0,00</strong></div>
+    <div class="pay-info-item" style="text-align:right"><p>Ödenecek Tutar</p><strong id="payFinal">₺0,00</strong></div>
+  </div>
+  <div class="numpad">
+    <button class="num-key" onclick="numPress('1')">1</button><button class="num-key" onclick="numPress('2')">2</button><button class="num-key" onclick="numPress('3')">3</button><button class="num-key action" onclick="numPress('1/n')">1/n</button>
+    <button class="num-key" onclick="numPress('4')">4</button><button class="num-key" onclick="numPress('5')">5</button><button class="num-key" onclick="numPress('6')">6</button><button class="num-key action" onclick="numPress('indirim')">İndirim</button>
+    <button class="num-key" onclick="numPress('7')">7</button><button class="num-key" onclick="numPress('8')">8</button><button class="num-key" onclick="numPress('9')">9</button><button class="num-key action" onclick="numPress('parcali')">Parçalı Öde</button>
+    <button class="num-key" onclick="numPress('.')">.</button><button class="num-key" onclick="numPress('0')">0</button><button class="num-key action" onclick="numPress('del')">←</button><button class="num-key pay-now" onclick="numPress('ode')">Öde</button>
+  </div>
+  <div class="pay-methods">
+    <button class="btn btn-green" onclick="completePayment('cash')">💵 Nakit</button>
+    <button class="btn btn-blue" onclick="completePayment('credit_card')">💳 Kart</button>
+    <button class="btn" style="background:#8b5cf6;color:#fff" onclick="completePayment('mixed')">🔀 Karma</button>
+  </div>
+</div>
+
+<!-- SCREEN 4 - SİPARİŞLER -->
+<div class="screen" id="screen-siparisler">
+  <div class="header">
+    <div class="header-title"><div class="header-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12"/></svg></div><h1>Siparişler</h1></div>
+    <button class="header-icon" onclick="loadOrders()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.47-5.07"/></svg></button>
+  </div>
+  <div class="filter-tabs">
+    <button class="ftab active" onclick="filterOrders('active', this)">Aktif</button>
+    <button class="ftab" onclick="filterOrders('paid', this)">Ödendi</button>
+    <button class="ftab" onclick="filterOrders('cancelled', this)">İptal</button>
+    <button class="ftab" onclick="filterOrders('all', this)">Tümü</button>
+  </div>
+  <div class="scroll-body" id="ordersList"></div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('masalar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Masalar</span></button>
+    <button class="nav-item active" onclick="showScreen('siparisler')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12"/></svg><span>Siparişler</span></button>
+    <button class="nav-item" id="nav-satislar-2" onclick="showScreen('satislar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Satışlar</span></button>
+    <button class="nav-item" id="nav-ayarlar-2" onclick="showScreen('ayarlar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ayarlar</span></button>
+  </div>
+</div>
+
+<!-- SCREEN 5 - SATIŞLAR -->
+<div class="screen" id="screen-satislar">
+  <div class="header">
+    <div class="header-title"><div class="header-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><h1>Satışlar</h1></div>
+    <button class="header-icon" onclick="loadSales()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.47-5.07"/></svg></button>
+  </div>
+  <div class="scroll-body">
+    <div class="profile-card"><div class="profile-avatar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div class="online"></div></div><div><p style="font-weight:800;font-size:15px">la mondes</p><p style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px">Kişisel Satış Paneli</p></div></div>
+    <div class="date-card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><input type="date" id="dateStart"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/></svg><input type="date" id="dateEnd"><button onclick="loadSales()" style="background:none;border:none;cursor:pointer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.47-5.07"/></svg></button></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="stat-label">Net Kazanç</div><div class="stat-val" id="statNetKazanc">₺0,00</div></div>
+      <div class="stat-card"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg></div><div class="stat-label">Sipariş Adedi</div><div class="stat-val black" id="statSiparisAdedi">0</div></div>
+      <div class="stat-card"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15.13 7.6A4 4 0 0 0 12 6a4 4 0 0 0-4 4c0 2.5 2 4 4 6"/><path d="M12 18a4 4 0 0 0 4-4"/></svg></div><div class="stat-label">Toplam İndirim</div><div class="stat-val" id="statIndirim">₺0,00</div></div>
+      <div class="stat-card"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div><div class="stat-label">İptal Sipariş</div><div class="stat-val" id="statIptal">₺0,00</div></div>
+    </div>
+    <div class="gelir-card">
+      <div class="gelir-header" onclick="toggleGelir()"><h3>Gelirler</h3><div class="gelir-toggle" id="gelirToggleIcon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+      <div class="gelir-body" id="gelirBody">
+        <div class="gelir-row"><span>Tahsil Edilmiş Tutar</span><strong id="gelirTahsil">₺0,00</strong></div>
+        <div class="gelir-row"><span>Tahsil Edilmemiş Tutar</span><strong id="gelirTahsilmemis">₺0,00</strong></div>
+        <div class="gelir-divider"></div>
+        <div class="gelir-row gelir-total"><span>Toplam Satış</span><strong id="gelirToplam">₺0,00</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('masalar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Masalar</span></button>
+    <button class="nav-item" onclick="showScreen('siparisler')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12"/></svg><span>Siparişler</span></button>
+    <button class="nav-item active" id="nav-satislar-3" onclick="showScreen('satislar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Satışlar</span></button>
+    <button class="nav-item" id="nav-ayarlar-3" onclick="showScreen('ayarlar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ayarlar</span></button>
+  </div>
+</div>
+
+<!-- SCREEN 6 - AYARLAR -->
+<div class="screen" id="screen-ayarlar">
+  <div class="header">
+    <div class="header-title"><div class="header-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><h1>Ayarlar</h1></div>
+  </div>
+  <div class="settings-tabs">
+    <button class="stab active" onclick="switchSettingsTab('kategoriler',this)">Kategoriler</button>
+    <button class="stab" onclick="switchSettingsTab('urunler',this)">Ürünler</button>
+    <button class="stab" onclick="switchSettingsTab('salonlar',this)">Salonlar</button>
+    <button class="stab" onclick="switchSettingsTab('masalar',this)">Masalar</button>
+    <button class="stab" onclick="switchSettingsTab('kullanicilar',this)">Kullanıcılar</button>
+  </div>
+  <div class="scroll-body"><div id="settingsContent" class="crud-list"></div></div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('masalar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Masalar</span></button>
+    <button class="nav-item" onclick="showScreen('siparisler')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12"/></svg><span>Siparişler</span></button>
+    <button class="nav-item" id="nav-satislar-4" onclick="showScreen('satislar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Satışlar</span></button>
+    <button class="nav-item active" id="nav-ayarlar-4" onclick="showScreen('ayarlar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ayarlar</span></button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header"><h3 id="modalTitle">Modal</h3><button class="modal-close" onclick="closeModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script src="app.js"></script>
+</body>
+</html>

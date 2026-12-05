@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Marka Renkleri -->
+    <color name="primary">#1565C0</color>
+    <color name="primary_dark">#0D47A1</color>
+    <color name="primary_light">#90CAF9</color>
+    <color name="primary_ultralight">#E3F2FD</color>
+
+    <!-- Arka Plan -->
+    <color name="background">#F5F7FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_dark">#E0E0E0</color>
+
+    <!-- Yazı Renkleri -->
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="white">#FFFFFF</color>
+    <color name="white_70">#B3FFFFFF</color>
+
+    <!-- Masa Durumu -->
+    <color name="masa_bos">#E8F5E9</color>
+    <color name="masa_bos_yazi">#2E7D32</color>
+    <color name="masa_dolu">#1565C0</color>
+
+    <!-- Durum Renkleri -->
+    <color name="success">#2E7D32</color>
+    <color name="error">#C62828</color>
+    <color name="warning">#F57F17</color>
+
+    <!-- Diğer -->
+    <color name="divider">#E0E0E0</color>
+
+</resources>

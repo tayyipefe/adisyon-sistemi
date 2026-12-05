@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background">
+
+    <!-- Toolbar -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/primary"
+        app:navigationIcon="@drawable/ic_back"
+        app:navigationIconTint="@color/white">
+
+        <TextView
+            android:id="@+id/tvBaslik"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"/>
+    </androidx.appcompat.widget.Toolbar>
+
+    <!-- Kategori Listesi (yatay) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvKategoriler"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:clipToPadding="false"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:orientation="horizontal"
+        android:background="@color/surface"/>
+
+    <!-- Ana içerik: sol ürünler, sağ sepet -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- Ürün Listesi -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvUrunler"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.1"
+            android:padding="8dp"
+            android:clipToPadding="false"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+
+        <!-- Dikey ayırıcı -->
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/divider"/>
+
+        <!-- Sepet Paneli -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.9"
+            android:orientation="vertical"
+            android:background="@color/surface">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="🛒 Sepet"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:padding="12dp"
+                android:background="@color/surface"/>
+
+            <!-- Seçilen ürünler listesi -->
+            <LinearLayout
+                android:id="@+id/sepetGroup"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvSepet"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:padding="4dp"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+
+                <!-- Toplam -->
+                <TextView
+                    android:id="@+id/tvToplam"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Toplam: ₺0,00"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/primary"
+                    android:padding="12dp"
+                    android:background="@color/primary_ultralight"/>
+            </LinearLayout>
+
+            <!-- Boş sepet mesajı -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:text="Sepet boş.\nSoldan ürün ekleyin."
+                android:gravity="center"
+                android:textSize="13sp"
+                android:textColor="@color/text_secondary"/>
+
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Alt Butonlar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:background="@color/surface">
+
+        <!-- Yeni sipariş butonu -->
+        <Button
+            android:id="@+id/btnSiparisOlustur"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="✓ Sipariş Ver"
+            android:textSize="16sp"
+            android:backgroundTint="@color/primary"
+            android:enabled="false"
+            android:layout_marginBottom="8dp"/>
+
+        <!-- Mevcut sipariş varken gösterilen butonlar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnSiparisTamamla"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:text="💰 Hesap Kes"
+                android:backgroundTint="@color/success"
+                android:layout_marginEnd="6dp"
+                android:visibility="gone"/>
+
+            <Button
+                android:id="@+id/btnSiparisIptal"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:text="✕ İptal Et"
+                android:backgroundTint="@color/error"
+                android:layout_marginStart="6dp"
+                android:visibility="gone"/>
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

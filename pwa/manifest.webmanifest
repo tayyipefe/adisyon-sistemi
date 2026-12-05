@@ -1,0 +1,17 @@
+{
+  "name": "LA MONDES Adisyo",
+  "short_name": "LA MONDES",
+  "description": "Kafe ve restoranlar için masa ve adisyon yönetimi.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#181b25",
+  "theme_color": "#202433",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

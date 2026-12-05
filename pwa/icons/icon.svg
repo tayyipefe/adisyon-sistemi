@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Adisyo">
+  <rect width="128" height="128" rx="24" fill="#202433"/>
+  <rect x="24" y="20" width="80" height="80" rx="22" fill="#7c6cf2"/>
+  <circle cx="64" cy="60" r="22" fill="#141824"/>
+  <path d="M46 60a18 18 0 0 0 36 0" fill="none" stroke="#fffaff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="52" cy="52" r="5" fill="#fffaff"/>
+  <circle cx="76" cy="52" r="5" fill="#fffaff"/>
+</svg>

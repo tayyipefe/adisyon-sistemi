@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_masalar"
+        android:icon="@drawable/ic_table"
+        android:title="Masalar"/>
+
+    <item
+        android:id="@+id/nav_siparisler"
+        android:icon="@drawable/ic_orders"
+        android:title="Siparişler"/>
+
+    <item
+        android:id="@+id/nav_satislar"
+        android:icon="@drawable/ic_sales"
+        android:title="Satışlar"/>
+
+    <item
+        android:id="@+id/nav_ayarlar"
+        android:icon="@drawable/ic_settings"
+        android:title="Ayarlar"/>
+
+</menu>
